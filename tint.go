@@ -109,7 +109,7 @@ func Render(g [][]rune, s Shader, frame int) [][]Output {
 		return nil
 	}
 	h := len(g)
-	w := len(g[0])
+	w := len(g[0]) //nolint:gosec // G602 false positive: len(g) == 0 returns above
 
 	out := make([][]Output, h)
 	for y := range g {
