@@ -89,6 +89,13 @@ func TestPadNil(t *testing.T) {
 	}
 }
 
+func TestPadEmpty(t *testing.T) {
+	padded := Pad([][]rune{}, 1)
+	if padded == nil || len(padded) != 0 {
+		t.Errorf("padding an empty grid should return it unchanged, got %v", padded)
+	}
+}
+
 func TestParseUnicode(t *testing.T) {
 	// Emoji and CJK characters are single runes but multi-byte.
 	g := Parse("A🔥B")
