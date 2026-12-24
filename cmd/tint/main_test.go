@@ -295,15 +295,15 @@ func TestAnimateInterrupt(t *testing.T) {
 	checkAnimation(t, string(head)+string(tail), "rainbow")
 }
 
-// animateUntil runs tint until it has shown the given number of frames, sends
+// animateUntil runs tint --animate until it has shown the given number of frames, sends
 // it sig, and checks that it then restores the cursor and exits with code 0.
 // It returns the time from starting tint to reading the last of those frames.
-func animateUntil(t *testing.T, frames int, sig os.Signal, args string) time.Duration {
+func animateUntil(t *testing.T, frames int, sig os.Signal, shader, flags string) time.Duration {
 	t.Helper()
 	if runtime.GOOS == "windows" {
 		t.Skip("signals cannot be sent to another process on Windows")
 	}
-	cmd := tintCmd(t, args)
+	cmd := tintCmd(t, shader+" --animate "+flags)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	stdout, err := cmd.StdoutPipe()
@@ -317,7 +317,7 @@ func animateUntil(t *testing.T, frames int, sig os.Signal, args string) time.Dur
 
 	size := len(tint.ANSIHideCursor)
 	for i := range frames {
-		size += len(tint.ANSIClearScreen + renderInput(t, "rainbow", i))
+		size += len(tint.ANSIClearScreen + renderInput(t, shader, i))
 	}
 	head := make([]byte, size)
 	n, readErr := io.ReadFull(stdout, head)
@@ -340,25 +340,25 @@ func animateUntil(t *testing.T, frames int, sig os.Signal, args string) time.Dur
 	if stderr.Len() != 0 {
 		t.Errorf("stderr: got %q, want none", stderr.String())
 	}
-	checkAnimation(t, string(head)+string(tail), "rainbow")
+	checkAnimation(t, string(head)+string(tail), shader)
 	return elapsed
 }
 
 func TestAnimateTerminate(t *testing.T) {
 	t.Parallel()
-	animateUntil(t, 1, syscall.SIGTERM, "rainbow --animate")
+	animateUntil(t, 1, syscall.SIGTERM, "fire", "")
 }
 
 // A frame interval of less than 1ns must not round down to zero.
 func TestAnimateHugeFPS(t *testing.T) {
 	t.Parallel()
-	animateUntil(t, 3, os.Interrupt, "rainbow --animate --fps 2000000000")
+	animateUntil(t, 3, os.Interrupt, "rainbow", "--fps 2000000000")
 }
 
 // A timeout too long for a time.Duration must not wrap round and stop tint.
 func TestAnimateHugeTimeout(t *testing.T) {
 	t.Parallel()
-	animateUntil(t, 3, os.Interrupt, "rainbow --animate --fps 50 --timeout 9999999999")
+	animateUntil(t, 3, os.Interrupt, "rainbow", "--fps 50 --timeout 9999999999")
 }
 
 // At 1 fps, tint can only show a frame within a second of starting if it does
@@ -368,7 +368,7 @@ func TestAnimateFirstFrameIsImmediate(t *testing.T) {
 	t.Parallel()
 	const attempts = 5
 	for range attempts {
-		if animateUntil(t, 1, os.Interrupt, "rainbow --animate --fps 1") < time.Second {
+		if animateUntil(t, 1, os.Interrupt, "rainbow", "--fps 1") < time.Second {
 			return
 		}
 	}
