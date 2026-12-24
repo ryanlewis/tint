@@ -349,6 +349,34 @@ func TestAnimateTerminate(t *testing.T) {
 	animateUntil(t, 1, syscall.SIGTERM, "fire", "")
 }
 
+// A frame too big for the pipe leaves tint blocked in a write that nothing will
+// ever read, so it cannot restore the cursor. A signal must still end it.
+func TestAnimateTerminateWhenStalled(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("signals cannot be sent to another process on Windows")
+	}
+	t.Parallel()
+	cmd := tintCmd(t, "rainbow --animate")
+	cmd.Stdin = strings.NewReader(strings.Repeat("x", 1<<20))
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = io.ReadFull(stdout, make([]byte, len(tint.ANSIHideCursor))); err != nil {
+		t.Fatal(err)
+	}
+	if err = cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	err = cmd.Wait()
+	if code := cmd.ProcessState.ExitCode(); code != 1 {
+		t.Errorf("exit after SIGTERM: got %v, want exit code 1", err)
+	}
+}
+
 // A frame interval of less than 1ns must not round down to zero.
 func TestAnimateHugeFPS(t *testing.T) {
 	t.Parallel()

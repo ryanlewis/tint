@@ -106,10 +106,21 @@ func shouldAnimate(cli CLI) bool {
 
 // runAnimation draws the first frame at once and then renders frames at the
 // given FPS until Ctrl-C or SIGTERM, the timeout expires, or a write fails. A
-// timeout of 0 means no limit.
+// timeout of 0 means no limit. If a signal arrives while output is stalled, it
+// exits the process with code 1.
 func runAnimation(grid [][]rune, shader tint.Shader, fps, timeoutSec int) {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
+
+	// The loop cannot see a signal while a write is blocked, for example by a
+	// pager that has stopped reading, so exit anyway if it does not return soon.
+	stop := make(chan struct{})
+	go func() {
+		<-sig
+		close(stop)
+		time.Sleep(2 * time.Second)
+		os.Exit(1)
+	}()
 
 	fmt.Fprint(os.Stdout, tint.ANSIHideCursor)
 	defer fmt.Fprint(os.Stdout, tint.ANSIShowCursor+tint.ANSIReset)
@@ -133,7 +144,7 @@ func runAnimation(grid [][]rune, shader tint.Shader, fps, timeoutSec int) {
 		}
 
 		select {
-		case <-sig:
+		case <-stop:
 			return
 		case <-deadline:
 			return
