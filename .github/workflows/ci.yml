@@ -15,13 +15,16 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  checks: write
-  pull-requests: write
+  contents: read
 
 jobs:
   ci:
     name: CI (Lint & Test)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: write
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,6 +33,20 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+
+      # setup-go gives every job the same cache key, so the first job to finish decides what
+      # is cached. A key per job lets each one keep the packages it compiles. This file is in the
+      # key because it pins the tools the jobs build.
+      - &go-cache
+        name: Cache Go modules and build output
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-${{ github.job }}-${{ hashFiles('go.mod', 'go.sum') }}-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: go-${{ github.job }}-${{ hashFiles('go.mod', 'go.sum') }}-
 
       - name: Install golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
@@ -39,7 +56,7 @@ jobs:
 
       - name: Run tests
         run: |
-          go install gotest.tools/gotestsum@latest
+          go install gotest.tools/gotestsum@v1.13.0
           gotestsum --junitfile test-results.xml --format github-actions -- -race -count=1 -coverprofile=coverage.txt -covermode=atomic ./...
 
       - name: Publish Test Results
@@ -57,7 +74,6 @@ jobs:
 
   build:
     name: Build
-    needs: [ci]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -67,6 +83,9 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+
+      - *go-cache
 
       - name: Build all binaries
         run: |
@@ -133,6 +152,9 @@ jobs:
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+          cache: false
+
+      - *go-cache
 
       - name: Run govulncheck
         run: |
