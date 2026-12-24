@@ -12,7 +12,7 @@ func Pad(grid [][]rune, margin int) [][]rune {
 	}
 
 	oldH := len(grid)
-	oldW := len(grid[0])
+	oldW := len(grid[0]) //nolint:gosec // G602 false positive: len(grid) == 0 returns above
 	newW := oldW + margin*2
 	newH := oldH + margin*2
 
