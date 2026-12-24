@@ -320,9 +320,9 @@ func animateUntil(t *testing.T, frames int, sig os.Signal, shader, flags string)
 		size += len(tint.ANSIClearScreen + renderInput(t, shader, i))
 	}
 	head := make([]byte, size)
-	n, readErr := io.ReadFull(stdout, head)
+	n, err := io.ReadFull(stdout, head)
 	elapsed := time.Since(start)
-	if readErr != nil {
+	if err != nil {
 		waitErr := cmd.Wait()
 		t.Fatalf("tint stopped before showing %d frames (%v)\nstdout: %q\nstderr: %s", frames, waitErr, head[:n], stderr.String())
 	}
