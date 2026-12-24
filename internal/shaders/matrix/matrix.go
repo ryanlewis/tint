@@ -36,8 +36,11 @@ type rainLayer struct {
 // New constructs a Matrix shader sized for a w×h grid.
 func New(w, h int) *Matrix {
 	//nolint:gosec // animation randomness, not security-sensitive
-	rng := rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64()))
+	return newMatrix(w, h, rand.New(rand.NewPCG(rand.Uint64(), rand.Uint64())))
+}
 
+// newMatrix is New with the random source supplied by the caller.
+func newMatrix(w, h int, rng *rand.Rand) *Matrix {
 	trail := h
 	if trail < 6 {
 		trail = 6

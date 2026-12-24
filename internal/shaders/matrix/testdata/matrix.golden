@@ -1,0 +1,176 @@
+frame 0
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=063706ff style=2  n fg=063706ff style=2
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 1
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=063706ff style=2  n fg=063706ff style=2
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 2
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=063706ff style=2  n fg=063706ff style=2
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 3
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=063706ff style=2  n fg=30c230ff style=1
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 4
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=063706ff style=2  n fg=00de00ff
+x fg=063706ff style=2  _                      y fg=063706ff style=2  ﾞ fg=55f655ff style=1
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 5
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=063706ff style=2  n fg=00c900ff
+x fg=063706ff style=2  _                      y fg=063706ff style=2  ﾒ fg=005300ff
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=30c230ff style=1
+frame 6
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=063706ff style=2  n fg=00b400ff
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=00de00ff
+frame 7
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=ffffffff style=1  n fg=009f00ff
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=00c900ff
+frame 8
+r fg=063706ff style=2  a fg=ffffffff style=1  i fg=ffffffff style=1  n fg=008b00ff
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=00b400ff
+frame 9
+r fg=ffffffff style=1  a fg=ffffffff style=1  i fg=00f000ff          n fg=ffffffff style=1
+x fg=063706ff style=2  _                      y fg=ffffffff style=1  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 10
+r fg=ffffffff style=1  a fg=ffffffff style=1  i fg=00f000ff          n fg=ffffffff style=1
+x fg=063706ff style=2  _                      y fg=ffffffff style=1  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 11
+r fg=00f000ff          a fg=00f000ff          i fg=00cc00ff          n fg=00f000ff
+x fg=ffffffff style=1  _                      y fg=00f000ff          _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=ffffffff style=1  l fg=063706ff style=2
+frame 12
+r fg=00f000ff          a fg=00f000ff          i fg=00cc00ff          n fg=00f000ff
+x fg=ffffffff style=1  _                      y fg=00f000ff          _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=ffffffff style=1  l fg=063706ff style=2
+frame 13
+r fg=00cc00ff          a fg=30c230ff style=1  i fg=00a800ff          n fg=00cc00ff
+x fg=00f000ff          _                      y fg=00cc00ff          _
+f fg=ffffffff style=1  a fg=063706ff style=2  l fg=00f000ff          l fg=ffffffff style=1
+frame 14
+r fg=00cc00ff          a fg=00de00ff          i fg=00a800ff          n fg=00cc00ff
+x fg=00f000ff          ｵ fg=55f655ff style=1  y fg=00cc00ff          _
+f fg=ffffffff style=1  a fg=ffffffff style=1  l fg=00f000ff          l fg=ffffffff style=1
+frame 15
+r fg=00a800ff          a fg=00cc00ff          i fg=008500ff          n fg=00a800ff
+x fg=00cc00ff          ｹ fg=005300ff          y fg=00a800ff          _
+f fg=00f000ff          a fg=ffffffff style=1  l fg=00cc00ff          l fg=00f000ff
+frame 16
+r fg=30c230ff style=1  a fg=00cc00ff          i fg=30c230ff style=1  n fg=00a800ff
+x fg=00cc00ff          ﾚ fg=001400ff          y fg=00a800ff          _
+f fg=00f000ff          a fg=ffffffff style=1  l fg=00cc00ff          l fg=00f000ff
+frame 17
+r fg=00de00ff          a fg=00a800ff          i fg=269926ff style=1  n fg=008500ff
+x fg=30c230ff style=1  ｪ fg=001400ff          y fg=30c230ff style=1  _
+f fg=00cc00ff          a fg=00f000ff          l fg=00a800ff          l fg=00cc00ff
+frame 18
+r fg=00c900ff          a fg=00a800ff          i fg=269926ff style=1  n fg=008500ff
+x fg=00de00ff          ﾛ fg=001400ff          y fg=00de00ff          _
+f fg=30c230ff style=1  a fg=00f000ff          l fg=30c230ff style=1  l fg=00cc00ff
+frame 19
+r fg=00b400ff          a fg=00a800ff          i fg=00b600ff          n fg=006100ff
+x fg=00c900ff          ﾋ fg=000f00ff          y fg=269926ff style=1  _
+f fg=00de00ff          a fg=00f000ff          l fg=00de00ff          l fg=00a800ff
+frame 20
+r fg=009f00ff          a fg=008500ff          i fg=00b600ff          n fg=006100ff
+x fg=00b400ff          ﾝ fg=000f00ff          y fg=269926ff style=1  _
+f fg=00c900ff          a fg=00cc00ff          l fg=00c900ff          l fg=00a800ff
+frame 21
+r fg=008b00ff          a fg=008500ff          i fg=00ac00ff          n fg=30c230ff style=1
+x fg=009f00ff          ﾋ fg=000f00ff          y fg=00b600ff          _
+f fg=00b400ff          a fg=00cc00ff          l fg=269926ff style=1  l fg=008500ff
+frame 22
+r fg=063706ff style=2  a fg=008500ff          i fg=00ac00ff          n fg=00de00ff
+x fg=006100ff          ｮ fg=000f00ff          y fg=00b600ff          ﾋ fg=55f655ff style=1
+f fg=008500ff          a fg=00cc00ff          l fg=269926ff style=1  l fg=008500ff
+frame 23
+r fg=063706ff style=2  a fg=006100ff          i fg=00a300ff          n fg=00c900ff
+x fg=063706ff style=2  ﾁ fg=000a00ff          y fg=00ac00ff          ｭ fg=005300ff
+f fg=006100ff          a fg=00a800ff          l fg=00b600ff          l fg=30c230ff style=1
+frame 24
+r fg=30c230ff style=1  a fg=006100ff          i fg=30c230ff style=1  n fg=00b400ff
+x fg=063706ff style=2  ﾄ fg=000a00ff          y fg=00ac00ff          _
+f fg=006100ff          a fg=00a800ff          l fg=00b600ff          l fg=00de00ff
+frame 25
+r fg=00de00ff          a fg=006100ff          i fg=00de00ff          n fg=009f00ff
+x fg=30c230ff style=1  ﾃ fg=000a00ff          y fg=30c230ff style=1  _
+f fg=063706ff style=2  a fg=00a800ff          l fg=00ac00ff          l fg=00c900ff
+frame 26
+r fg=00c900ff          a fg=063706ff style=2  i fg=00c900ff          n fg=008b00ff
+x fg=00de00ff          ｭ fg=000a00ff          y fg=00de00ff          _
+f fg=30c230ff style=1  a fg=008500ff          l fg=30c230ff style=1  l fg=00b400ff
+frame 27
+r fg=00b400ff          a fg=063706ff style=2  i fg=00b400ff          n fg=063706ff style=2
+x fg=00c900ff          ﾉ fg=000500ff          y fg=00c900ff          _
+f fg=00de00ff          a fg=008500ff          l fg=00de00ff          l fg=063706ff style=2
+frame 28
+r fg=009f00ff          a fg=063706ff style=2  i fg=009f00ff          n fg=063706ff style=2
+x fg=00b400ff          ﾜ fg=000500ff          y fg=00b400ff          _
+f fg=00c900ff          a fg=008500ff          l fg=00c900ff          l fg=063706ff style=2
+frame 29
+r fg=008b00ff          a fg=063706ff style=2  i fg=008b00ff          n fg=063706ff style=2
+x fg=009f00ff          ﾈ fg=000500ff          y fg=009f00ff          _
+f fg=00b400ff          a fg=006100ff          l fg=00b400ff          l fg=063706ff style=2
+frame 30
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=ffffffff style=1  n fg=063706ff style=2
+x fg=063706ff style=2  ﾆ fg=000500ff          y fg=008f00ff          _
+f fg=063706ff style=2  a fg=006100ff          l fg=009900ff          l fg=063706ff style=2
+frame 31
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=ffffffff style=1  n fg=063706ff style=2
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=006100ff          l fg=063706ff style=2  l fg=063706ff style=2
+frame 32
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=ffffffff style=1  n fg=ffffffff style=1
+x fg=063706ff style=2  _                      y fg=063706ff style=2  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 33
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=00f000ff          n fg=00f000ff
+x fg=063706ff style=2  _                      y fg=ffffffff style=1  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=063706ff style=2
+frame 34
+r fg=063706ff style=2  a fg=063706ff style=2  i fg=00f000ff          n fg=00cc00ff
+x fg=063706ff style=2  _                      y fg=ffffffff style=1  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=ffffffff style=1
+frame 35
+r fg=ffffffff style=1  a fg=063706ff style=2  i fg=00f000ff          n fg=00a800ff
+x fg=063706ff style=2  _                      y fg=ffffffff style=1  _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=063706ff style=2  l fg=00f000ff
+frame 36
+r fg=ffffffff style=1  a fg=063706ff style=2  i fg=00cc00ff          n fg=008500ff
+x fg=063706ff style=2  _                      y fg=00f000ff          _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=ffffffff style=1  l fg=00cc00ff
+frame 37
+r fg=ffffffff style=1  a fg=063706ff style=2  i fg=00cc00ff          n fg=006100ff
+x fg=063706ff style=2  _                      y fg=00f000ff          _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=ffffffff style=1  l fg=00a800ff
+frame 38
+r fg=00f000ff          a fg=063706ff style=2  i fg=00cc00ff          n fg=063706ff style=2
+x fg=ffffffff style=1  _                      y fg=00f000ff          _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=ffffffff style=1  l fg=008500ff
+frame 39
+r fg=30c030ff style=1  a fg=063706ff style=2  i fg=00a800ff          n fg=063706ff style=2
+x fg=ffffffff style=1  _                      y fg=00cc00ff          _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=00f000ff          l fg=006100ff
+frame 40
+r fg=30c030ff style=1  a fg=063706ff style=2  i fg=00a800ff          n fg=063706ff style=2
+x fg=ffffffff style=1  _                      y fg=00cc00ff          _
+f fg=063706ff style=2  a fg=063706ff style=2  l fg=00f000ff          l fg=063706ff style=2
+frame 41
+r fg=00cc00ff          a fg=269926ff style=1  i fg=269926ff style=1  n fg=063706ff style=2
+x fg=30c030ff style=1  _                      y fg=00cc00ff          _
+f fg=ffffffff style=1  a fg=063706ff style=2  l fg=00f000ff          l fg=063706ff style=2
+frame 42
+r fg=00cc00ff          a fg=269926ff style=1  i fg=269926ff style=1  n fg=063706ff style=2
+x fg=30c030ff style=1  _                      y fg=00a800ff          _
+f fg=ffffffff style=1  a fg=063706ff style=2  l fg=00cc00ff          l fg=063706ff style=2
+frame 43
+r fg=00cc00ff          a fg=00b600ff          i fg=00b600ff          n fg=063706ff style=2
+x fg=00f000ff          ｼ fg=0bda0bff style=1  y fg=269926ff style=1  _
+f fg=ffffffff style=1  a fg=063706ff style=2  l fg=00cc00ff          l fg=063706ff style=2
