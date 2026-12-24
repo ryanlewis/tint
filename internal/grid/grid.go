@@ -7,7 +7,7 @@ import "strings"
 // Pad adds a margin of space characters around a grid.
 // The margin is applied uniformly on all four sides.
 func Pad(grid [][]rune, margin int) [][]rune {
-	if grid == nil || margin <= 0 {
+	if len(grid) == 0 || margin <= 0 {
 		return grid
 	}
 
