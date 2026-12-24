@@ -36,7 +36,8 @@ jobs:
           cache: false
 
       # setup-go gives every job the same cache key, so the first job to finish decides what
-      # is cached. A key per job lets each one keep the packages it compiles.
+      # is cached. A key per job lets each one keep the packages it compiles. This file is in the
+      # key because it pins the tools the jobs build.
       - &go-cache
         name: Cache Go modules and build output
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -44,8 +45,8 @@ jobs:
           path: |
             ~/.cache/go-build
             ~/go/pkg/mod
-          key: go-${{ github.job }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}-${{ hashFiles('.github/workflows/ci.yml') }}
-          restore-keys: go-${{ github.job }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum') }}-
+          key: go-${{ github.job }}-${{ hashFiles('go.mod', 'go.sum') }}-${{ hashFiles('.github/workflows/ci.yml') }}
+          restore-keys: go-${{ github.job }}-${{ hashFiles('go.mod', 'go.sum') }}-
 
       - name: Install golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
