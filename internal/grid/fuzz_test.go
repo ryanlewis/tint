@@ -10,16 +10,22 @@ import (
 // that grows with the square of the text.
 const maxFuzzText = 1 << 10
 
-func addSeeds(add func(text string)) {
-	for _, text := range []string{
-		"", "\n\n", "x", "ab\nlong line\n\nx\n", "\n\n a", "abc\nアア", "a\tb\x00\r\nc\r", "A🔥ア\n\xff\xfeb\xc3", "\x1b[31mred\x1b[0m\n.",
-	} {
-		add(text)
-	}
+var fuzzTexts = []string{
+	"",
+	"\n\n",
+	"x",
+	"ab\nlong line\n\nx\n",
+	"\n\n a",
+	"abc\nアア",
+	"a\tb\x00\r\nc\r",
+	"A🔥ア\n\xff\xfeb\xc3",
+	"\x1b[31mred\x1b[0m\n.",
 }
 
 func FuzzParse(f *testing.F) {
-	addSeeds(func(text string) { f.Add(text) })
+	for _, text := range fuzzTexts {
+		f.Add(text)
+	}
 	f.Fuzz(func(t *testing.T, text string) {
 		if len(text) > maxFuzzText {
 			return
@@ -55,10 +61,10 @@ func FuzzParse(f *testing.F) {
 }
 
 func FuzzPad(f *testing.F) {
-	addSeeds(func(text string) {
+	for _, text := range fuzzTexts {
 		f.Add(text, int8(1))
 		f.Add(text, int8(-1))
-	})
+	}
 	f.Fuzz(func(t *testing.T, text string, m int8) {
 		if len(text) > maxFuzzText {
 			return
