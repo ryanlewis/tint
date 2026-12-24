@@ -8,7 +8,9 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"slices"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -292,4 +294,168 @@ func TestAnimateInterrupt(t *testing.T) {
 		t.Errorf("stderr: got %q, want none", stderr.String())
 	}
 	checkAnimation(t, string(head)+string(tail), "rainbow")
+}
+
+// skipWithoutSignals skips a test that has to send tint a signal.
+func skipWithoutSignals(t *testing.T) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("signals cannot be sent to another process on Windows")
+	}
+}
+
+// animateUntil runs tint --animate until it has shown the given number of frames, sends
+// it sig, and checks that it then restores the cursor and exits with code 0.
+// It returns the time from starting tint to reading the last of those frames.
+func animateUntil(t *testing.T, frames int, sig os.Signal, shader, flags string) time.Duration {
+	t.Helper()
+	skipWithoutSignals(t)
+	cmd := tintCmd(t, shader+" --animate "+flags)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	if err = cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+
+	size := len(tint.ANSIHideCursor)
+	for i := range frames {
+		size += len(tint.ANSIClearScreen + renderInput(t, shader, i))
+	}
+	head := make([]byte, size)
+	n, err := io.ReadFull(stdout, head)
+	elapsed := time.Since(start)
+	if err != nil {
+		waitErr := cmd.Wait()
+		t.Fatalf("tint stopped before showing %d frames (%v)\nstdout: %q\nstderr: %s", frames, waitErr, head[:n], stderr.String())
+	}
+
+	if err = cmd.Process.Signal(sig); err != nil {
+		t.Fatal(err)
+	}
+	tail, err := io.ReadAll(stdout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = cmd.Wait(); err != nil {
+		t.Errorf("exit after %v: got %v, want exit code 0", sig, err)
+	}
+	if stderr.Len() != 0 {
+		t.Errorf("stderr: got %q, want none", stderr.String())
+	}
+	checkAnimation(t, string(head)+string(tail), shader)
+	return elapsed
+}
+
+func TestAnimateTerminate(t *testing.T) {
+	t.Parallel()
+	animateUntil(t, 1, syscall.SIGTERM, "fire", "")
+}
+
+// A frame too big for the pipe leaves tint blocked in a write that nothing will
+// ever read, so it cannot restore the cursor. A signal must still end it.
+func TestAnimateTerminateWhenStalled(t *testing.T) {
+	skipWithoutSignals(t)
+	t.Parallel()
+	cmd := tintCmd(t, "rainbow --animate")
+	cmd.Stdin = strings.NewReader(strings.Repeat("x", 1<<20))
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = io.ReadFull(stdout, make([]byte, len(tint.ANSIHideCursor))); err != nil {
+		t.Fatal(err)
+	}
+	if err = cmd.Process.Signal(syscall.SIGTERM); err != nil {
+		t.Fatal(err)
+	}
+	err = cmd.Wait()
+	if code := cmd.ProcessState.ExitCode(); code != 1 {
+		t.Errorf("exit after SIGTERM: got %v, want exit code 1", err)
+	}
+}
+
+// Each frame here is too big for the pipe, so tint is part-way through writing
+// frame 0 until the test reads the rest, by which time the next tick is due. A
+// Ctrl-C must let that frame finish, however long it takes, and then stop tint
+// rather than lose to the tick. That could go right by luck, hence the repeats.
+func TestAnimateInterruptSlowOutput(t *testing.T) {
+	skipWithoutSignals(t)
+	text := strings.Repeat("x", 1<<18)
+	var frame bytes.Buffer
+	if err := tint.Apply(&frame, text, "rainbow", 0); err != nil {
+		t.Fatal(err)
+	}
+	if frame.Len() < 1<<17 {
+		t.Fatalf("a frame of %d bytes may fit in the pipe", frame.Len())
+	}
+	want := tint.ANSIHideCursor + tint.ANSIClearScreen + frame.String() + tint.ANSIShowCursor + tint.ANSIReset
+
+	stalls := append(slices.Repeat([]time.Duration{500 * time.Millisecond}, 10), 2500*time.Millisecond)
+	for _, stall := range stalls {
+		t.Run(stall.String(), func(t *testing.T) {
+			t.Parallel()
+			cmd := tintCmd(t, "rainbow --animate --fps 1000")
+			cmd.Stdin = strings.NewReader(text)
+			stdout, err := cmd.StdoutPipe()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = cmd.Start(); err != nil {
+				t.Fatal(err)
+			}
+			head := make([]byte, len(tint.ANSIHideCursor+tint.ANSIClearScreen)+1)
+			if _, err = io.ReadFull(stdout, head); err != nil {
+				t.Fatal(err)
+			}
+			if err = cmd.Process.Signal(os.Interrupt); err != nil {
+				t.Fatal(err)
+			}
+			time.Sleep(stall)
+			tail, err := io.ReadAll(stdout)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = cmd.Wait(); err != nil {
+				t.Errorf("exit after interrupt: got %v, want exit code 0", err)
+			}
+			if got := string(head) + string(tail); got != want {
+				t.Errorf("got %d bytes with %d frames started, ending %q; want exactly one whole frame, then the cursor restored",
+					len(got), strings.Count(got, tint.ANSIClearScreen), got[max(0, len(got)-20):])
+			}
+		})
+	}
+}
+
+// A frame interval of less than 1ns must not round down to zero.
+func TestAnimateHugeFPS(t *testing.T) {
+	t.Parallel()
+	animateUntil(t, 3, os.Interrupt, "rainbow", "--fps 2000000000")
+}
+
+// A timeout too long for a time.Duration must not wrap round and stop tint.
+func TestAnimateHugeTimeout(t *testing.T) {
+	t.Parallel()
+	animateUntil(t, 3, os.Interrupt, "rainbow", "--fps 50 --timeout 9999999999")
+}
+
+// At 1 fps, tint can only show a frame within a second of starting if it does
+// not wait for the first tick. One slow run proves nothing on a busy machine,
+// so any one of several fast runs will do.
+func TestAnimateFirstFrameIsImmediate(t *testing.T) {
+	t.Parallel()
+	const attempts = 5
+	for range attempts {
+		if animateUntil(t, 1, os.Interrupt, "rainbow", "--fps 1") < time.Second {
+			return
+		}
+	}
+	t.Errorf("the first frame took at least 1s in all %d runs", attempts)
 }

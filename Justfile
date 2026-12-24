@@ -13,11 +13,11 @@ default:
 version := `git describe --tags --always --dirty 2>/dev/null || echo "dev"`
 commit := `git rev-parse --short HEAD 2>/dev/null || echo "none"`
 date := `date -u +"%Y-%m-%dT%H:%M:%SZ"`
-ldflags := "-X main.version=" + version + " -X main.commit=" + commit + " -X main.date=" + date
+ldflags := "-s -w -X main.version=" + version + " -X main.commit=" + commit + " -X main.date=" + date
 
 # Build the tint binary
 build:
-    go build -v -ldflags '{{ldflags}}' -o tint ./cmd/tint
+    go build -v -trimpath -ldflags '{{ldflags}}' -o tint ./cmd/tint
 
 # Run all tests
 test:
@@ -61,11 +61,10 @@ mod:
 clean:
     rm -f tint
     rm -f coverage.out coverage.html
-    go clean -cache -testcache
 
 # Install the tint binary to GOPATH/bin
 install:
-    go install -ldflags '{{ldflags}}' ./cmd/tint
+    go install -trimpath -ldflags '{{ldflags}}' ./cmd/tint
 
 # Run the tint binary with example text
 run shader="rainbow":
@@ -82,7 +81,7 @@ test-verbose:
 
 # Install gotestsum if needed
 test-install:
-    @which gotestsum >/dev/null 2>&1 || (go install gotest.tools/gotestsum@latest && command -v asdf >/dev/null 2>&1 && asdf reshim golang || true)
+    @which gotestsum >/dev/null 2>&1 || (go install gotest.tools/gotestsum@latest && { command -v asdf >/dev/null 2>&1 && asdf reshim golang || true; })
 
 # Run tests with pretty output using gotestsum
 test-pretty: test-install
