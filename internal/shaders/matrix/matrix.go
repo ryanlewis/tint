@@ -70,9 +70,9 @@ func newLayer(rng *rand.Rand, w, h, baseSpeed, speedVar, trailLen int, bright fl
 	speeds := make([]int, w)
 	ticks := make([]int, w)
 	for i := range drops {
-		// Stagger starts widely — sparse layers start most columns inactive.
-		drops[i] = -(rng.IntN(gap) + h)
+		drops[i] = settledDrop(rng, gap, h+trailLen)
 		speeds[i] = baseSpeed + rng.IntN(max(speedVar, 1))
+		ticks[i] = rng.IntN(speeds[i])
 	}
 	return rainLayer{
 		drops:    drops,
@@ -82,6 +82,20 @@ func newLayer(rng *rand.Rand, w, h, baseSpeed, speedVar, trailLen int, bright fl
 		bright:   bright,
 		gap:      gap,
 		isFront:  front,
+	}
+}
+
+// settledDrop returns a drop position as likely as any other to be seen once
+// the rain has been falling for a while. A drop starts 1 to gap rows above the
+// grid and falls to row last at a steady speed (see advance), so every pair of a
+// start and a row at or below it is equally likely; other pairs are redrawn.
+func settledDrop(rng *rand.Rand, gap, last int) int {
+	for {
+		start := -(rng.IntN(gap) + 1)
+		y := rng.IntN(gap+last+1) - gap
+		if y >= start {
+			return y
+		}
 	}
 }
 
