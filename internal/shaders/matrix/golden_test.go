@@ -7,16 +7,16 @@ import (
 	"github.com/ryanlewis/tint/internal/golden"
 )
 
-// The seed is chosen so that 44 frames show every branch, including restarted
+// The seed is chosen so that 14 frames show every branch, including restarted
 // drops, without a near foreground trail crossing a space one row behind its
 // head: that green is 76.5, where rounding could differ between platforms.
 func TestMatrixGolden(t *testing.T) {
 	const w, h = 4, 3
-	frames := make([]int, 44)
+	frames := make([]int, 14)
 	for i := range frames {
 		frames[i] = i
 	}
-	m := newMatrix(w, h, rand.New(rand.NewPCG(98483, 0)))
+	m := newMatrix(w, h, rand.New(rand.NewPCG(180971, 0)))
 	golden.Check(t, "matrix", m, "rain\nx y\nfall", frames...)
 }
 

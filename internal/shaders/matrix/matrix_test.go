@@ -1,6 +1,7 @@
 package matrix
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/ryanlewis/tint/internal/core"
@@ -169,5 +170,53 @@ func TestMatrixDropsCycle(t *testing.T) {
 	shader := New(3, 3)
 	for f := 0; f < 500; f++ {
 		render(shader, 3, 3, f, '.')
+	}
+}
+
+func TestMatrixFirstFrameShowsRain(t *testing.T) {
+	// The first frame should look like any other: on average it lights as much
+	// text and shows as much katakana as a frame far into the animation.
+	lines := []string{
+		"            ",
+		"  RAIN RAIN ",
+		"  RAIN RAIN ",
+		"  RAIN RAIN ",
+		"            ",
+	}
+	const seeds, lateFrame = 400, 2000
+	count := func(out [][]core.Output) (lit, katakana float64) {
+		for y, row := range out {
+			for x, cell := range row {
+				switch {
+				case lines[y][x] != ' ' && cell.Style != core.Dim:
+					lit++
+				case lines[y][x] == ' ' && cell.Char != ' ':
+					katakana++
+				}
+			}
+		}
+		return lit, katakana
+	}
+
+	var firstLit, firstKatakana, lateLit, lateKatakana float64
+	for seed := range uint64(seeds) {
+		m := newMatrix(len(lines[0]), len(lines), rand.New(rand.NewPCG(seed, 0)))
+		lit, katakana := count(renderText(m, lines, 0))
+		firstLit += lit
+		firstKatakana += katakana
+
+		for f := 1; f < lateFrame; f++ {
+			m.advance()
+		}
+		lit, katakana = count(renderText(m, lines, lateFrame))
+		lateLit += lit
+		lateKatakana += katakana
+	}
+
+	if ratio := firstLit / lateLit; ratio < 0.85 || ratio > 1.15 {
+		t.Errorf("first frames light %.2f times as much text as late ones", ratio)
+	}
+	if ratio := firstKatakana / lateKatakana; ratio < 0.85 || ratio > 1.15 {
+		t.Errorf("first frames show %.2f times as much katakana as late ones", ratio)
 	}
 }
