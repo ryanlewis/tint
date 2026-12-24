@@ -1,6 +1,7 @@
 package grid
 
 import (
+	"bufio"
 	"slices"
 	"strings"
 	"testing"
@@ -18,6 +19,8 @@ var fuzzTexts = []string{
 	"\n\n a",
 	"abc\nアア",
 	"a\tb\x00\r\nc\r",
+	"\ra\rb\r\r\n\r\nc\r\n\r\n",
+	"\r\n\r",
 	"A🔥ア\n\xff\xfeb\xc3",
 	"\x1b[31mred\x1b[0m\n.",
 }
@@ -32,15 +35,21 @@ func FuzzParse(f *testing.F) {
 		}
 		g := Parse(text)
 
-		trimmed := strings.TrimRight(text, "\n")
-		if trimmed == "" {
+		// Line endings are those of bufio.ScanLines, without trailing blank lines.
+		var lines []string
+		for sc := bufio.NewScanner(strings.NewReader(text)); sc.Scan(); {
+			lines = append(lines, sc.Text())
+		}
+		for len(lines) > 0 && lines[len(lines)-1] == "" {
+			lines = lines[:len(lines)-1]
+		}
+		if len(lines) == 0 {
 			if g != nil {
 				t.Fatalf("Parse(%q) = %q, want nil", text, g)
 			}
 			return
 		}
 
-		lines := strings.Split(trimmed, "\n")
 		width := 0
 		for _, line := range lines {
 			width = max(width, len([]rune(line)))

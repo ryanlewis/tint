@@ -90,8 +90,8 @@ func Magenta() Color { return core.Magenta() }
 func Orange() Color { return core.Orange() }
 
 // ParseGrid converts a multiline string into a 2D rune grid.
-// Lines are split on newlines and padded with spaces to uniform width.
-// A trailing newline is stripped if present.
+// Lines end in "\n" or "\r\n" and are padded with spaces to uniform width.
+// All trailing newlines are stripped.
 func ParseGrid(text string) [][]rune { return grid.Parse(text) }
 
 // PadGrid adds a margin of space characters around a grid.

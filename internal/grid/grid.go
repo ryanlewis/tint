@@ -32,9 +32,11 @@ func Pad(grid [][]rune, margin int) [][]rune {
 }
 
 // Parse converts a multiline string into a 2D rune grid.
-// Lines are split on newlines and padded with spaces to uniform width.
-// A trailing newline is stripped if present.
+// Lines end in "\n" or "\r\n" and are padded with spaces to uniform width.
+// All trailing newlines are stripped.
 func Parse(text string) [][]rune {
+	text = strings.ReplaceAll(text, "\r\n", "\n")
+	text = strings.TrimSuffix(text, "\r") // the last line may lack its "\n"
 	text = strings.TrimRight(text, "\n")
 	if text == "" {
 		return nil

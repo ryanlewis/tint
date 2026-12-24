@@ -1,6 +1,9 @@
 package grid
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestParse(t *testing.T) {
 	tests := []struct {
@@ -14,7 +17,7 @@ func TestParse(t *testing.T) {
 		{"single line", "hello", 1, 5},
 		{"multi line", "hi\nthere", 2, 5},
 		{"trailing newline stripped", "abc\n", 1, 3},
-		{"multiple trailing newlines", "abc\n\n\n", 1, 3}, // TrimRight strips all trailing \n
+		{"multiple trailing newlines", "abc\n\n\n", 1, 3}, // all trailing newlines are stripped
 		{"uneven lines padded", "ab\nlong line\nx", 3, 9},
 		{"only newlines", "\n\n", 0, 0}, // all newlines stripped -> empty -> nil
 		{"blank lines in middle", "a\n\nb", 3, 1},
@@ -111,15 +114,29 @@ func TestParseUnicode(t *testing.T) {
 }
 
 func TestParseWindowsLineEndings(t *testing.T) {
-	g := Parse("ab\r\ncd")
-	// \r should be preserved as a character (not stripped).
-	// This gives width 3: 'a','b','\r' for row 0 and 'c','d',' ' for row 1.
-	if len(g) != 2 {
-		t.Fatalf("expected 2 rows, got %d", len(g))
+	tests := []struct {
+		name  string
+		input string
+		want  []string
+	}{
+		{"line endings dropped", "ab\r\nlong line\r\n", []string{"ab       ", "long line"}},
+		{"last line without newline", "a\r\nb\r", []string{"a", "b"}},
+		{"trailing blank lines", "a\r\n\r\n\r\n", []string{"a"}},
+		{"blank line in middle", "a\r\n\r\nb", []string{"a", " ", "b"}},
+		{"only line endings", "\r\n\r\n", nil},
+		{"only one per line", "a\r\r\n", []string{"a\r"}},
+		{"elsewhere in a line", "a\rb\n\rc", []string{"a\rb", "\rc "}},
 	}
-	// Row 0 has "ab\r" = 3 runes, row 1 has "cd" = 2 runes padded to 3.
-	if len(g[0]) != 3 {
-		t.Errorf("row 0 width: got %d, want 3", len(g[0]))
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var got []string
+			for _, row := range Parse(tt.input) {
+				got = append(got, string(row))
+			}
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("Parse(%q) = %q, want %q", tt.input, got, tt.want)
+			}
+		})
 	}
 }
 
