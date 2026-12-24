@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -292,4 +293,84 @@ func TestAnimateInterrupt(t *testing.T) {
 		t.Errorf("stderr: got %q, want none", stderr.String())
 	}
 	checkAnimation(t, string(head)+string(tail), "rainbow")
+}
+
+// animateUntil runs tint until it has shown the given number of frames, sends
+// it sig, and checks that it then restores the cursor and exits with code 0.
+// It returns the time from starting tint to reading the last of those frames.
+func animateUntil(t *testing.T, frames int, sig os.Signal, args string) time.Duration {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("signals cannot be sent to another process on Windows")
+	}
+	cmd := tintCmd(t, args)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	if err = cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+
+	size := len(tint.ANSIHideCursor)
+	for i := range frames {
+		size += len(tint.ANSIClearScreen + renderInput(t, "rainbow", i))
+	}
+	head := make([]byte, size)
+	n, readErr := io.ReadFull(stdout, head)
+	elapsed := time.Since(start)
+	if readErr != nil {
+		waitErr := cmd.Wait()
+		t.Fatalf("tint stopped before showing %d frames (%v)\nstdout: %q\nstderr: %s", frames, waitErr, head[:n], stderr.String())
+	}
+
+	if err = cmd.Process.Signal(sig); err != nil {
+		t.Fatal(err)
+	}
+	tail, err := io.ReadAll(stdout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = cmd.Wait(); err != nil {
+		t.Errorf("exit after %v: got %v, want exit code 0", sig, err)
+	}
+	if stderr.Len() != 0 {
+		t.Errorf("stderr: got %q, want none", stderr.String())
+	}
+	checkAnimation(t, string(head)+string(tail), "rainbow")
+	return elapsed
+}
+
+func TestAnimateTerminate(t *testing.T) {
+	t.Parallel()
+	animateUntil(t, 1, syscall.SIGTERM, "rainbow --animate")
+}
+
+// A frame interval of less than 1ns must not round down to zero.
+func TestAnimateHugeFPS(t *testing.T) {
+	t.Parallel()
+	animateUntil(t, 3, os.Interrupt, "rainbow --animate --fps 2000000000")
+}
+
+// A timeout too long for a time.Duration must not wrap round and stop tint.
+func TestAnimateHugeTimeout(t *testing.T) {
+	t.Parallel()
+	animateUntil(t, 3, os.Interrupt, "rainbow --animate --fps 50 --timeout 9999999999")
+}
+
+// At 1 fps, tint can only show a frame within a second of starting if it does
+// not wait for the first tick. One slow run proves nothing on a busy machine,
+// so any one of several fast runs will do.
+func TestAnimateFirstFrameIsImmediate(t *testing.T) {
+	t.Parallel()
+	const attempts = 5
+	for range attempts {
+		if animateUntil(t, 1, os.Interrupt, "rainbow --animate --fps 1") < time.Second {
+			return
+		}
+	}
+	t.Errorf("the first frame took at least 1s in all %d runs", attempts)
 }

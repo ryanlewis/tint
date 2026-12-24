@@ -5,9 +5,11 @@ package main
 import (
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/alecthomas/kong"
@@ -102,37 +104,40 @@ func shouldAnimate(cli CLI) bool {
 	}
 }
 
-// runAnimation loops rendering frames at the given FPS until Ctrl-C, the
-// timeout expires, or a write fails. A timeout of 0 means no limit.
+// runAnimation draws the first frame at once and then renders frames at the
+// given FPS until Ctrl-C or SIGTERM, the timeout expires, or a write fails. A
+// timeout of 0 means no limit.
 func runAnimation(grid [][]rune, shader tint.Shader, fps, timeoutSec int) {
 	sig := make(chan os.Signal, 1)
-	signal.Notify(sig, os.Interrupt)
+	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
 
 	fmt.Fprint(os.Stdout, tint.ANSIHideCursor)
 	defer fmt.Fprint(os.Stdout, tint.ANSIShowCursor+tint.ANSIReset)
 
-	ticker := time.NewTicker(time.Second / time.Duration(fps))
+	// Above 1e9 fps the interval rounds down to 0, which NewTicker rejects.
+	ticker := time.NewTicker(max(time.Second/time.Duration(fps), 1))
 	defer ticker.Stop()
 
 	var deadline <-chan time.Time
 	if timeoutSec > 0 {
-		deadline = time.After(time.Duration(timeoutSec) * time.Second)
+		// Cap the timeout so that converting it to a Duration cannot overflow.
+		const maxSec = int64(math.MaxInt64 / time.Second)
+		deadline = time.After(time.Duration(min(int64(timeoutSec), maxSec)) * time.Second)
 	}
 
-	frame := 0
-	for {
+	for frame := 0; ; frame++ {
+		out := tint.Render(grid, shader, frame)
+		fmt.Fprint(os.Stdout, tint.ANSIClearScreen)
+		if err := tint.EncodeANSI(os.Stdout, out); err != nil {
+			return
+		}
+
 		select {
 		case <-sig:
 			return
 		case <-deadline:
 			return
 		case <-ticker.C:
-			out := tint.Render(grid, shader, frame)
-			fmt.Fprint(os.Stdout, tint.ANSIClearScreen)
-			if err := tint.EncodeANSI(os.Stdout, out); err != nil {
-				return
-			}
-			frame++
 		}
 	}
 }
