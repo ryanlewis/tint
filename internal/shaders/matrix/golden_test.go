@@ -16,7 +16,7 @@ func TestMatrixGolden(t *testing.T) {
 	for i := range frames {
 		frames[i] = i
 	}
-	m := newMatrix(w, h, rand.New(rand.NewPCG(2077, 0)))
+	m := newMatrix(w, h, rand.New(rand.NewPCG(98483, 0)))
 	golden.Check(t, "matrix", m, "rain\nx y\nfall", frames...)
 }
 
