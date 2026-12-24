@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"math"
@@ -106,18 +107,19 @@ func shouldAnimate(cli CLI) bool {
 
 // runAnimation draws the first frame at once and then renders frames at the
 // given FPS until Ctrl-C or SIGTERM, the timeout expires, or a write fails. A
-// timeout of 0 means no limit. If a signal arrives while output is stalled, it
-// exits the process with code 1.
+// timeout of 0 means no limit. Whichever ends it, the frame in progress is
+// finished first, except that a SIGTERM exits the process with code 1 if that
+// takes too long.
 func runAnimation(grid [][]rune, shader tint.Shader, fps, timeoutSec int) {
-	sig := make(chan os.Signal, 1)
-	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
 
 	// The loop cannot see a signal while a write is blocked, for example by a
-	// pager that has stopped reading, so exit anyway if it does not return soon.
-	stop := make(chan struct{})
+	// pager that has stopped reading. SIGTERM has to end tint even then.
+	term := make(chan os.Signal, 1)
+	signal.Notify(term, syscall.SIGTERM)
 	go func() {
-		<-sig
-		close(stop)
+		<-term
 		time.Sleep(2 * time.Second)
 		os.Exit(1)
 	}()
@@ -144,11 +146,20 @@ func runAnimation(grid [][]rune, shader tint.Shader, fps, timeoutSec int) {
 		}
 
 		select {
-		case <-stop:
+		case <-ctx.Done():
 			return
 		case <-deadline:
 			return
 		case <-ticker.C:
+		}
+
+		// When a tick is due as well, select picks at random. Stopping wins.
+		select {
+		case <-ctx.Done():
+			return
+		case <-deadline:
+			return
+		default:
 		}
 	}
 }
