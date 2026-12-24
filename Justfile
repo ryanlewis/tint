@@ -61,7 +61,6 @@ mod:
 clean:
     rm -f tint
     rm -f coverage.out coverage.html
-    go clean -cache -testcache
 
 # Install the tint binary to GOPATH/bin
 install:
@@ -82,7 +81,7 @@ test-verbose:
 
 # Install gotestsum if needed
 test-install:
-    @which gotestsum >/dev/null 2>&1 || (go install gotest.tools/gotestsum@latest && command -v asdf >/dev/null 2>&1 && asdf reshim golang || true)
+    @which gotestsum >/dev/null 2>&1 || (go install gotest.tools/gotestsum@latest && { command -v asdf >/dev/null 2>&1 && asdf reshim golang || true; })
 
 # Run tests with pretty output using gotestsum
 test-pretty: test-install

@@ -96,6 +96,7 @@ func ParseGrid(text string) [][]rune { return grid.Parse(text) }
 
 // PadGrid adds a margin of space characters around a grid.
 // The margin is applied uniformly on all four sides.
+// The grid must be rectangular, as ParseGrid returns it.
 func PadGrid(g [][]rune, margin int) [][]rune { return grid.Pad(g, margin) }
 
 // EncodeANSI writes a 2D Output grid to w as truecolor ANSI text.
@@ -104,6 +105,7 @@ func EncodeANSI(w io.Writer, out [][]Output) error { return ansi.Encode(w, out) 
 
 // Render applies a shader to every cell of the grid for the given frame,
 // returning a 2D grid of Output values. It returns nil for an empty grid.
+// The grid must be rectangular: a row longer than the first makes Render panic.
 func Render(g [][]rune, s Shader, frame int) [][]Output {
 	if len(g) == 0 {
 		return nil

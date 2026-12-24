@@ -13,10 +13,10 @@ figlet "FIRE" | tint fire --fps 30
 echo "HELLO" | tint matrix --once > frame.ans
 ```
 
-By default, tint animates when stdout is a terminal (looping until Ctrl-C or
-`--timeout`) and renders a single frame otherwise. That means piping to a
-file, pager, or another command gives you one clean frame without extra
-flags, while running interactively Just Works.
+By default, tint animates when stdout is a terminal (looping until Ctrl-C,
+SIGTERM or `--timeout`) and renders a single frame otherwise. That means
+piping to a file, pager, or another command gives you one clean frame without
+extra flags, while running interactively Just Works.
 
 Built-in shaders:
 
@@ -36,6 +36,8 @@ Flags:
   --fps N         animation frame rate (default: 10)
   --timeout N     stop animation after N seconds (default: no limit)
   --pad N         add N cells of margin around the text
+  --version       show version and exit
+  -h, --help      show help and exit
 ```
 
 `--once` and `--animate` are mutually exclusive.
@@ -43,7 +45,13 @@ Flags:
 ## Library
 
 ```go
-import "github.com/ryanlewis/tint"
+package main
+
+import (
+    "os"
+
+    "github.com/ryanlewis/tint"
+)
 
 func main() {
     _ = tint.Apply(os.Stdout, "HELLO\nWORLD", "rainbow", 0)
@@ -63,13 +71,31 @@ current animation frame. `Output` is what the shader decides for that cell:
 the (possibly substituted) rune, foreground and background colours, and a
 style bitfield (bold, italic, underline, etc.).
 
-Register a custom shader once and it becomes available to both the library
-and the CLI:
+Register a custom shader to use it by name in your own program. (The `tint`
+command is a separate program and only has the built-in shaders.)
 
 ```go
-tint.Register("invert", func(w, h int) tint.Shader {
-    return invertShader{}
-})
+package main
+
+import (
+    "os"
+
+    "github.com/ryanlewis/tint"
+)
+
+// invertShader shows text in reverse video.
+type invertShader struct{}
+
+func (invertShader) Shade(c tint.Cell) tint.Output {
+    return tint.Output{Char: c.Char, Style: tint.Reverse}
+}
+
+func main() {
+    tint.Register("invert", func(w, h int) tint.Shader {
+        return invertShader{}
+    })
+    _ = tint.Apply(os.Stdout, "HELLO", "invert", 0)
+}
 ```
 
 ## Install
@@ -91,6 +117,9 @@ just            # list targets
 just test       # run tests
 just lint       # run golangci-lint
 just ci         # lint + test + build
+
+# fuzz one target; the others are FuzzParse and FuzzPad in ./internal/grid
+go test -fuzz FuzzPipeline -fuzztime 1m -fuzzminimizetime 5x .
 ```
 
 ## License
