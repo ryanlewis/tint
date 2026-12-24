@@ -1,0 +1,12 @@
+frame 0
+G fg=ff0000ff          o fg=ffdb00ff          _                      t fg=00ff92ff          i fg=0092ffff          n fg=4900ffff          t fg=ff00dbff
+_                      a fg=ffdb00ff          _                      b fg=00ff92ff          _                      c fg=4900ffff          _
+x fg=ff0000ff          y fg=ffdb00ff          z fg=49ff00ff          _                      _                      _                      _
+frame 1
+G fg=ff1f00ff          o fg=fff900ff          _                      t fg=00ffb0ff          i fg=0073ffff          n fg=6700ffff          t fg=ff00bcff
+_                      a fg=fff900ff          _                      b fg=00ffb0ff          _                      c fg=6700ffff          _
+x fg=ff1f00ff          y fg=fff900ff          z fg=2aff00ff          _                      _                      _                      _
+frame 60
+G fg=ccff00ff          o fg=00ff0fff          _                      t fg=003affff          i fg=a000ffff          n fg=ff0083ff          t fg=ff5700ff
+_                      a fg=00ff0fff          _                      b fg=003affff          _                      c fg=ff0083ff          _
+x fg=ccff00ff          y fg=00ff0fff          z fg=00ffe9ff          _                      _                      _                      _

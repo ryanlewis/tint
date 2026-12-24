@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/ryanlewis/tint/internal/core"
 )
 
 // shaderFunc adapts a function to the Shader interface.
@@ -240,5 +242,47 @@ func TestEndToEndFire(t *testing.T) {
 	}
 	if buf.Len() == 0 {
 		t.Error("fire should produce output")
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Facade — each public wrapper reaches the right internal function
+// ---------------------------------------------------------------------------
+
+func TestFacadeColors(t *testing.T) {
+	tests := []struct {
+		name      string
+		got, want Color
+	}{
+		{"RGB", RGB(1, 2, 3), core.RGBA(1, 2, 3, 255)},
+		{"RGBA", RGBA(1, 2, 3, 4), core.RGBA(1, 2, 3, 4)},
+		{"HSLToColor", HSLToColor(120, 1, 0.2), core.RGBA(0, 102, 0, 255)},
+		{"White", White(), core.RGBA(255, 255, 255, 255)},
+		{"Black", Black(), core.RGBA(0, 0, 0, 255)},
+		{"Red", Red(), core.RGBA(255, 0, 0, 255)},
+		{"Green", Green(), core.RGBA(0, 255, 0, 255)},
+		{"Blue", Blue(), core.RGBA(0, 0, 255, 255)},
+		{"Yellow", Yellow(), core.RGBA(255, 255, 0, 255)},
+		{"Cyan", Cyan(), core.RGBA(0, 255, 255, 255)},
+		{"Magenta", Magenta(), core.RGBA(255, 0, 255, 255)},
+		{"Orange", Orange(), core.RGBA(255, 165, 0, 255)},
+	}
+	for _, tt := range tests {
+		if tt.got != tt.want {
+			t.Errorf("%s = %v, want %v", tt.name, tt.got, tt.want)
+		}
+	}
+}
+
+func TestFacadePadGrid(t *testing.T) {
+	got := PadGrid(ParseGrid("ab"), 1)
+	want := []string{"    ", " ab ", "    "}
+	if len(got) != len(want) {
+		t.Fatalf("got %d rows, want %d", len(got), len(want))
+	}
+	for y, row := range got {
+		if string(row) != want[y] {
+			t.Errorf("row %d = %q, want %q", y, string(row), want[y])
+		}
 	}
 }
