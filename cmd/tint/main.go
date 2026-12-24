@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -138,10 +139,13 @@ func runAnimation(grid [][]rune, shader tint.Shader, fps, timeoutSec int) {
 		deadline = time.After(time.Duration(min(int64(timeoutSec), maxSec)) * time.Second)
 	}
 
+	var buf bytes.Buffer
 	for frame := 0; ; frame++ {
 		out := tint.Render(grid, shader, frame)
-		fmt.Fprint(os.Stdout, tint.ANSIClearScreen)
-		if err := tint.EncodeANSI(os.Stdout, out); err != nil {
+		// Clear and draw in one write: a gap between two would show as flicker.
+		buf.WriteString(tint.ANSIClearScreen)
+		_ = tint.EncodeANSI(&buf, out) // writing to a bytes.Buffer cannot fail
+		if _, err := buf.WriteTo(os.Stdout); err != nil {
 			return
 		}
 
